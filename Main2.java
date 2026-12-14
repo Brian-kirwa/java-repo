@@ -17,6 +17,13 @@ public class Main2 {
         //habari2.start();
         //habari3.start();  
 
+        Habari[] habaris={habari1,habari2,habari3};
+
+        for(int i=0;i<habaris.length;i++){
+            habaris[i].start();
+        }
+
+
 
 
 

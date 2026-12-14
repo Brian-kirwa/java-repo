@@ -10,7 +10,7 @@ public class Habari{
     boolean isRunning=false;
 
     Habari(String model,String color){
-        System.out.println("You have created a new object");
+       // System.out.println("You have created a new object");
         this.model=model;
         this.color=color;
         //this.gpa="not provided";
