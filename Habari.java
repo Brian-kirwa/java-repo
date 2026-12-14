@@ -16,9 +16,9 @@ public class Habari{
         //this.gpa="not provided";
     }
     void start(){
-        System.out.println("You start an engine"+this.name);
+        System.out.println("You start an engine"+this.model);
     }
      void stop(){
-        System.out.println("You stop an engine"+this.name);
+        System.out.println("You stop an engine"+this.model);
     }
 }
