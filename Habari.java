@@ -1,15 +1,15 @@
 public class Habari{
-    String name="ford";
-    int age=20;
+    String name;
+    int age;
     //int year=2020;
-    double gpa=22.04;
+    String gpa;
     boolean isRunning=false;
 
-    Habari(String name,int age,double gpa){
+    Habari(String name,int age){
         System.out.println("You have created a new object");
         this.name=name;
         this.age=age;
-        this.gpa=gpa;
+        this.gpa="not provided";
     }
     void start(){
         System.out.println("You start an engine"+this.name);
