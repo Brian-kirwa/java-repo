@@ -6,14 +6,16 @@ public class Main2 {
         Random random=new Random();
 
         Habari habari1=new Habari("ford","red");
-        Habari habari2=new Habari("toyota","Blue");   
+        Habari habari2=new Habari("toyota","Blue");  
+        Habari habari3=new Habari("mustang","yellow");
 
         //habari.isRunning=true;
-        System.out.println("The name of the car is "+habari1.model+ " and the age is "+habari1.color);
-        System.out.println("The name of the car is "+habari2.model + " and the age is "+habari2.color);
+        //System.out.println("The name of the car is "+habari1.model+ " and the age is "+habari1.color);
+        //System.out.println("The name of the car is "+habari2.model + " and the age is "+habari2.color);
 
-        habari1.start();
-        habari2.start();
+        //habari1.start();
+        //habari2.start();
+        //habari3.start();  
 
 
 
