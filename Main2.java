@@ -19,8 +19,8 @@ public class Main2 {
 
         Habari[] habaris={new Habari("ford","red"),new Habari("toyota","Blue"),new Habari("mustang","yellow")};
 
-        for(int i=0;i<habaris.length;i++){
-            habaris[i].start();
+        for(Habari habari:habaris){
+            habari.start();
         }
 
 
