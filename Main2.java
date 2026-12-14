@@ -19,6 +19,10 @@ public class Main2 {
 
         Habari[] habaris={new Habari("ford","red"),new Habari("toyota","Blue"),new Habari("mustang","yellow")};
 
+
+        for(Habari habari:habaris){
+            habari.color="green";
+        }
         for(Habari habari:habaris){
             habari.start();
         }
