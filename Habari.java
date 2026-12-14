@@ -1,6 +1,12 @@
 public class Habari{
     String name;
-    int age;
+    int age
+    
+    
+    
+    
+    
+    ;
     //int year=2020;
     String gpa;
     boolean isRunning=false;
