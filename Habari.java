@@ -1,21 +1,19 @@
 public class Habari{
-    String name;
-    int age
-    
-    
-    
+    String model;
+    //int color;
+
     
     
     ;
     //int year=2020;
-    String gpa;
+    String color;
     boolean isRunning=false;
 
-    Habari(String name,int age){
+    Habari(String model,String color){
         System.out.println("You have created a new object");
-        this.name=name;
-        this.age=age;
-        this.gpa="not provided";
+        this.model=model;
+        this.color=color;
+        //this.gpa="not provided";
     }
     void start(){
         System.out.println("You start an engine"+this.name);
