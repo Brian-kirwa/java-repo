@@ -81,10 +81,31 @@ public class StudentManagementSystem {
     System.out.print("Enter student name: ");
     String name = input.nextLine();
 
+    System.out.print("Enter registration number: ");
+    String registrationNumber = input.nextLine();
+
     System.out.print("Enter course: ");
     String course = input.nextLine();
 
-    String sql = "INSERT INTO students (name, course) VALUES (?, ?)";
+    System.out.print("Enter phone number: ");
+    String phone = input.nextLine();
+
+    System.out.print("Enter year of study: ");
+    int yearOfStudy = Integer.parseInt(input.nextLine());
+
+    System.out.print("Enter semester: ");
+    String semester = input.nextLine();
+
+    System.out.print("Enter email: ");
+    String email = input.nextLine();
+
+    System.out.print("Enter gender: ");
+    String gender = input.nextLine();
+
+    String sql = "INSERT INTO students "
+            + "(name, registration_number, course, phone, "
+            + "year_of_study, semester, email, gender) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
     try (Connection connection = DBConnection.getConnection()) {
 
@@ -96,18 +117,27 @@ public class StudentManagementSystem {
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, name);
-            statement.setString(2, course);
+            statement.setString(2, registrationNumber);
+            statement.setString(3, course);
+            statement.setString(4, phone);
+            statement.setInt(5, yearOfStudy);
+            statement.setString(6, semester);
+            statement.setString(7, email);
+            statement.setString(8, gender);
 
             int rows = statement.executeUpdate();
 
             if (rows > 0) {
-                System.out.println("Student registered successfully!");
+                System.out.println("\nStudent registered successfully!");
             }
         }
 
     } catch (SQLException e) {
         System.out.println("Error registering student!");
         e.printStackTrace();
+
+    } catch (NumberFormatException e) {
+        System.out.println("Invalid year of study! Please enter a number.");
     }
 }
 
