@@ -703,3 +703,5 @@ public class StudentManagementSystem extends JFrame {
         ex.printStackTrace();
     }
 }
+//javac -cp ".:lib/*" StudentManagementSystem.java
+//java -cp ".:lib/*" StudentManagementSystem
