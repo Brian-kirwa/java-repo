@@ -243,14 +243,24 @@ public static void viewStudents() {
     }
 }
     // 3. SEARCH STUDENT
-    public static void searchStudent() {
+public static void searchStudent() {
 
-        System.out.println("\n--- SEARCH STUDENT ---");
+    System.out.println("\n--- SEARCH STUDENT ---");
+
+    System.out.println("1. Search using Student ID");
+    System.out.println("2. Search using Registration Number");
+
+    System.out.print("Choose search method: ");
+    String choice = input.nextLine();
+
+    String sql = "";
+
+    if (choice.equals("1")) {
 
         System.out.print("Enter student ID: ");
         int id = readId();
 
-        String sql = "SELECT * FROM students WHERE id = ?";
+        sql = "SELECT * FROM students WHERE id = ?";
 
         try (
             Connection connection = DBConnection.getConnection();
@@ -261,66 +271,195 @@ public static void viewStudents() {
 
             try (ResultSet result = statement.executeQuery()) {
 
-                if (result.next()) {
-
-                    System.out.println("\nStudent Found!");
-
-                    System.out.println("ID: " + result.getInt("id"));
-
-                    System.out.println("Name: " + result.getString("name"));
-
-                    System.out.println("Course: " + result.getString("course"));
-
-                } else {
-
-                    System.out.println("Student not found!");
-                }
+                displayStudent(result);
             }
 
         } catch (SQLException e) {
             System.out.println("Error searching student!");
             e.printStackTrace();
         }
-    }
 
-    // 4. UPDATE STUDENT
-    public static void updateStudent() {
+    } else if (choice.equals("2")) {
 
-        System.out.println("\n--- UPDATE STUDENT ---");
+        System.out.print("Enter registration number: ");
+        String registrationNumber = input.nextLine().trim();
 
-        System.out.print("Enter student ID to update: ");
-        int id = readId();
-
-        System.out.print("Enter new student name: ");
-        String name = input.nextLine();
-
-        System.out.print("Enter new course: ");
-        String course = input.nextLine();
-
-        String sql = "UPDATE students SET name = ?, course = ? WHERE id = ?";
+        sql = "SELECT * FROM students WHERE registration_number = ?";
 
         try (
             Connection connection = DBConnection.getConnection();
             PreparedStatement statement = connection.prepareStatement(sql)
         ) {
 
-            statement.setString(1, name);
-            statement.setString(2, course);
-            statement.setInt(3, id);
+            statement.setString(1, registrationNumber);
 
-            int rows = statement.executeUpdate();
+            try (ResultSet result = statement.executeQuery()) {
 
-            if (rows > 0) {
-                System.out.println("Student updated successfully!");
-            } else {
-                System.out.println("Student ID not found!");
+                displayStudent(result);
             }
 
         } catch (SQLException e) {
+            System.out.println("Error searching student!");
+            e.printStackTrace();
+        }
+
+    } else {
+
+        System.out.println("Invalid search option!");
+    }
+}
+
+public static void displayStudent(ResultSet result) throws SQLException {
+
+    if (result.next()) {
+
+        System.out.println("\nStudent Found!");
+
+        System.out.println("-----------------------------");
+
+        System.out.println("ID: " + result.getInt("id"));
+        System.out.println("Name: " + result.getString("name"));
+        System.out.println("Registration Number: " + result.getString("registration_number"));
+        System.out.println("Course: " + result.getString("course"));
+        System.out.println("Phone: " + result.getString("phone"));
+        System.out.println("Year of Study: " + result.getInt("year_of_study"));
+        System.out.println("Semester: " + result.getString("semester"));
+        System.out.println("Email: " + result.getString("email"));
+        System.out.println("Gender: " + result.getString("gender"));
+
+        System.out.println("-----------------------------");
+
+    } else {
+
+        System.out.println("Student not found!");
+    }
+}
+    // 4. UPDATE STUDENT
+    public static void updateStudent() {
+
+    System.out.println("\n--- UPDATE STUDENT ---");
+
+    System.out.print("Enter student ID to update: ");
+    int id = readId();
+
+    String checkSql = "SELECT * FROM students WHERE id = ?";
+
+    try (Connection connection = DBConnection.getConnection()) {
+
+        try (PreparedStatement checkStatement = connection.prepareStatement(checkSql)) {
+
+            checkStatement.setInt(1, id);
+
+            try (ResultSet result = checkStatement.executeQuery()) {
+
+                if (!result.next()) {
+                    System.out.println("Student not found!");
+                    return;
+                }
+
+                System.out.println("\nStudent Found!");
+                System.out.println("Name: " + result.getString("name"));
+                System.out.println("Registration Number: " + result.getString("registration_number"));
+
+            }
+        }
+
+        System.out.println("\nEnter the new student details:");
+
+        System.out.print("Enter new student name: ");
+        String name = input.nextLine();
+
+        System.out.print("Enter new registration number: ");
+        String registrationNumber = input.nextLine();
+
+        System.out.print("Enter new course: ");
+        String course = input.nextLine();
+
+        System.out.print("Enter new phone number: ");
+        String phone = input.nextLine();
+
+        int yearOfStudy;
+
+        while (true) {
+
+            System.out.print("Enter new year of study (1, 2, 3, 4): ");
+
+            try {
+                yearOfStudy = Integer.parseInt(input.nextLine());
+
+                if (yearOfStudy >= 1 && yearOfStudy <= 4) {
+                    break;
+                }
+
+                System.out.println("Enter a year between 1 and 4.");
+
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input! Enter a number.");
+            }
+        }
+
+        System.out.print("Enter new semester: ");
+        String semester = input.nextLine();
+
+        System.out.print("Enter new email: ");
+        String email = input.nextLine();
+
+        String gender;
+
+        while (true) {
+
+            System.out.print("Enter new gender (Male/Female): ");
+            gender = input.nextLine().trim();
+
+            if (gender.equalsIgnoreCase("M") || gender.equalsIgnoreCase("Male")) {
+                gender = "Male";
+                break;
+
+            } else if (gender.equalsIgnoreCase("F") || gender.equalsIgnoreCase("Female")) {
+                gender = "Female";
+                break;
+
+            } else {
+                System.out.println("Invalid gender! Enter Male or Female.");
+            }
+        }
+
+        String updateSql = "UPDATE students SET "
+                + "name = ?, registration_number = ?, course = ?, phone = ?, "
+                + "year_of_study = ?, semester = ?, email = ?, gender = ? "
+                + "WHERE id = ?";
+
+        try (PreparedStatement updateStatement = connection.prepareStatement(updateSql)) {
+
+            updateStatement.setString(1, name);
+            updateStatement.setString(2, registrationNumber);
+            updateStatement.setString(3, course);
+            updateStatement.setString(4, phone);
+            updateStatement.setInt(5, yearOfStudy);
+            updateStatement.setString(6, semester);
+            updateStatement.setString(7, email);
+            updateStatement.setString(8, gender);
+            updateStatement.setInt(9, id);
+
+            int rows = updateStatement.executeUpdate();
+
+            if (rows > 0) {
+                System.out.println("\nStudent information updated successfully!");
+            } else {
+                System.out.println("No changes were made.");
+            }
+        }
+
+    } catch (SQLException e) {
+
+        if (e.getErrorCode() == 1062) {
+            System.out.println("That registration number already belongs to another student!");
+        } else {
             System.out.println("Error updating student!");
             e.printStackTrace();
         }
     }
+}
 
     // 5. DELETE STUDENT
     public static void deleteStudent() {
