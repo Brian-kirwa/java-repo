@@ -6,7 +6,6 @@ import java.awt.*;
 public class StudentManagementSystem extends JFrame {
 
     private JPanel content;
-    private JTable table;
 
     private final Color DARK = new Color(25, 35, 55);
     private final Color BLUE = new Color(45, 110, 190);
@@ -15,12 +14,14 @@ public class StudentManagementSystem extends JFrame {
     public StudentManagementSystem() {
 
         setTitle("Student Management System");
-        setSize(1150, 750);
+        setSize(1250, 800);
+        setMinimumSize(new Dimension(1050, 700));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
         createSidebar();
+
         content = new JPanel(new BorderLayout());
         content.setBackground(BACKGROUND);
 
@@ -29,7 +30,6 @@ public class StudentManagementSystem extends JFrame {
         showDashboard();
     }
 
-    // START APPLICATION
     public static void main(String[] args) {
 
         SwingUtilities.invokeLater(() -> {
@@ -41,14 +41,16 @@ public class StudentManagementSystem extends JFrame {
     private void createSidebar() {
 
         JPanel sidebar = new JPanel();
-        sidebar.setPreferredSize(new Dimension(240, 750));
+
+        sidebar.setPreferredSize(new Dimension(260, 800));
         sidebar.setBackground(DARK);
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
 
         JLabel title = new JLabel("STUDENT SYSTEM");
+
         title.setForeground(Color.WHITE);
-        title.setFont(new Font("Arial", Font.BOLD, 21));
-        title.setBorder(BorderFactory.createEmptyBorder(30, 20, 40, 10));
+        title.setFont(new Font("Arial", Font.BOLD, 25));
+        title.setBorder(BorderFactory.createEmptyBorder(35, 20, 45, 10));
 
         sidebar.add(title);
 
@@ -66,13 +68,14 @@ public class StudentManagementSystem extends JFrame {
 
             JButton button = new JButton(name);
 
-            button.setMaximumSize(new Dimension(220, 45));
+            button.setMaximumSize(new Dimension(240, 55));
             button.setAlignmentX(Component.CENTER_ALIGNMENT);
             button.setBackground(new Color(40, 55, 80));
             button.setForeground(Color.WHITE);
-            button.setFont(new Font("Arial", Font.PLAIN, 15));
+            button.setFont(new Font("Arial", Font.BOLD, 17));
             button.setFocusPainted(false);
             button.setBorderPainted(false);
+            button.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
             button.addActionListener(e -> {
 
@@ -103,6 +106,7 @@ public class StudentManagementSystem extends JFrame {
                         break;
 
                     case "Exit":
+
                         int answer = JOptionPane.showConfirmDialog(
                             this,
                             "Are you sure you want to exit?",
@@ -113,12 +117,13 @@ public class StudentManagementSystem extends JFrame {
                         if (answer == JOptionPane.YES_OPTION) {
                             System.exit(0);
                         }
+
                         break;
                 }
             });
 
             sidebar.add(button);
-            sidebar.add(Box.createVerticalStrut(12));
+            sidebar.add(Box.createVerticalStrut(15));
         }
 
         add(sidebar, BorderLayout.WEST);
@@ -128,14 +133,18 @@ public class StudentManagementSystem extends JFrame {
     private JPanel createHeader(String heading) {
 
         JPanel panel = new JPanel(new BorderLayout());
+
         panel.setBackground(Color.WHITE);
-        panel.setBorder(BorderFactory.createEmptyBorder(25, 30, 25, 30));
+        panel.setBorder(BorderFactory.createEmptyBorder(30, 35, 30, 35));
 
         JLabel title = new JLabel(heading);
-        title.setFont(new Font("Arial", Font.BOLD, 27));
+
+        title.setFont(new Font("Arial", Font.BOLD, 34));
         title.setForeground(DARK);
 
         JLabel subtitle = new JLabel("Student Management System");
+
+        subtitle.setFont(new Font("Arial", Font.PLAIN, 17));
         subtitle.setForeground(Color.GRAY);
 
         panel.add(title, BorderLayout.WEST);
@@ -144,21 +153,35 @@ public class StudentManagementSystem extends JFrame {
         return panel;
     }
 
-    // DASHBOARD
-    private void showDashboard() {
+// DASHBOARD WITH STATISTICS
+private void showDashboard() {
+
+    content.removeAll();
+
+    content.add(createHeader("Dashboard"), BorderLayout.NORTH);
+
+    JPanel mainPanel = new JPanel(new BorderLayout(20, 25));
+    mainPanel.setBackground(BACKGROUND);
+    mainPanel.setBorder(
+        BorderFactory.createEmptyBorder(35, 35, 35, 35)
+    );
+
+    // WELCOME MESSAGE private void showDashboard() {
 
         content.removeAll();
 
         content.add(createHeader("Dashboard"), BorderLayout.NORTH);
 
         JPanel center = new JPanel(new GridBagLayout());
+
         center.setBackground(BACKGROUND);
 
         JLabel welcome = new JLabel(
             "<html><center>"
-            + "<h1>Welcome!</h1>"
-            + "<h3>Student Management System</h3>"
-            + "<p>Manage student records efficiently.</p>"
+            + "<h1 style='font-size:32px;'>Welcome!</h1>"
+            + "<h2>Student Management System</h2>"
+            + "<p style='font-size:18px;'>Manage student records efficiently.</p>"
+            + "<p>Select an option from the left navigation menu.</p>"
             + "</center></html>"
         );
 
@@ -172,17 +195,150 @@ public class StudentManagementSystem extends JFrame {
         content.repaint();
     }
 
-    // FORM FIELD
-    private JTextField createField(JPanel panel, GridBagConstraints gbc,
-                                   String label, int row) {
+    JLabel welcome = new JLabel(
+        "<html><h1>Welcome to Student Management System</h1>"
+        + "<p style='font-size:16px;'>"
+        + "Here is an overview of your student records."
+        + "</p></html>"
+    );
+
+    welcome.setFont(new Font("Arial", Font.PLAIN, 19));
+
+    mainPanel.add(welcome, BorderLayout.NORTH);
+
+    // STATISTICS PANEL
+    JPanel statistics = new JPanel(new GridLayout(2, 2, 25, 25));
+    statistics.setBackground(BACKGROUND);
+
+    int totalStudents = 0;
+    int maleStudents = 0;
+    int femaleStudents = 0;
+    int totalCourses = 0;
+
+    String sql = "SELECT "
+        + "COUNT(*) AS total, "
+        + "SUM(CASE WHEN LOWER(gender) = 'male' THEN 1 ELSE 0 END) AS males, "
+        + "SUM(CASE WHEN LOWER(gender) = 'female' THEN 1 ELSE 0 END) AS females, "
+        + "COUNT(DISTINCT course) AS courses "
+        + "FROM students";
+
+    try (
+        Connection connection = DBConnection.getConnection();
+        PreparedStatement statement = connection.prepareStatement(sql);
+        ResultSet result = statement.executeQuery()
+    ) {
+
+        if (result.next()) {
+
+            totalStudents = result.getInt("total");
+            maleStudents = result.getInt("males");
+            femaleStudents = result.getInt("females");
+            totalCourses = result.getInt("courses");
+        }
+
+    } catch (SQLException ex) {
+
+        showError(ex);
+    }
+
+    // ADD FOUR STATISTIC CARDS
+    statistics.add(
+        createStatCard(
+            "TOTAL STUDENTS",
+            String.valueOf(totalStudents),
+            new Color(45, 110, 190)
+        )
+    );
+
+    statistics.add(
+        createStatCard(
+            "MALE STUDENTS",
+            String.valueOf(maleStudents),
+            new Color(25, 150, 120)
+        )
+    );
+
+    statistics.add(
+        createStatCard(
+            "FEMALE STUDENTS",
+            String.valueOf(femaleStudents),
+            new Color(180, 90, 160)
+        )
+    );
+
+    statistics.add(
+        createStatCard(
+            "TOTAL COURSES",
+            String.valueOf(totalCourses),
+            new Color(220, 145, 45)
+        )
+    );
+
+    mainPanel.add(statistics, BorderLayout.CENTER);
+
+    content.add(mainPanel, BorderLayout.CENTER);
+
+    content.revalidate();
+    content.repaint();
+}
+
+// CREATE STATISTIC CARD
+private JPanel createStatCard(
+    String title,
+    String value,
+    Color accent
+) {
+
+    JPanel card = new JPanel(new BorderLayout(10, 15));
+
+    card.setBackground(Color.WHITE);
+
+    card.setBorder(
+        BorderFactory.createCompoundBorder(
+            BorderFactory.createMatteBorder(
+                0, 6, 0, 0, accent
+            ),
+            BorderFactory.createEmptyBorder(25, 25, 25, 25)
+        )
+    );
+
+    JLabel heading = new JLabel(title);
+
+    heading.setFont(new Font("Arial", Font.BOLD, 17));
+    heading.setForeground(Color.GRAY);
+
+    JLabel number = new JLabel(value);
+
+    number.setFont(new Font("Arial", Font.BOLD, 42));
+    number.setForeground(accent);
+
+    card.add(heading, BorderLayout.NORTH);
+    card.add(number, BorderLayout.CENTER);
+
+    return card;
+}
+    // CREATE FORM FIELD
+    private JTextField createField(
+        JPanel panel,
+        GridBagConstraints gbc,
+        String label,
+        int row
+    ) {
 
         gbc.gridx = 0;
         gbc.gridy = row;
         gbc.weightx = 0;
 
-        panel.add(new JLabel(label), gbc);
+        JLabel fieldLabel = new JLabel(label);
+
+        fieldLabel.setFont(new Font("Arial", Font.BOLD, 17));
+
+        panel.add(fieldLabel, gbc);
 
         JTextField field = new JTextField(22);
+
+        field.setFont(new Font("Arial", Font.PLAIN, 18));
+        field.setPreferredSize(new Dimension(300, 42));
 
         gbc.gridx = 1;
         gbc.weightx = 1;
@@ -200,19 +356,20 @@ public class StudentManagementSystem extends JFrame {
         content.add(createHeader("Register Student"), BorderLayout.NORTH);
 
         JPanel form = new JPanel(new GridBagLayout());
+
         form.setBackground(BACKGROUND);
+        form.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 10, 10, 10);
+
+        gbc.insets = new Insets(12, 12, 12, 12);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         JTextField name = createField(form, gbc, "Student Name:", 0);
         JTextField reg = createField(form, gbc, "Registration Number:", 1);
         JTextField course = createField(form, gbc, "Course:", 2);
         JTextField phone = createField(form, gbc, "Phone Number:", 3);
-
         JTextField year = createField(form, gbc, "Year of Study (1-4):", 4);
-
         JTextField semester = createField(form, gbc, "Semester:", 5);
         JTextField email = createField(form, gbc, "Email:", 6);
 
@@ -220,18 +377,25 @@ public class StudentManagementSystem extends JFrame {
         gbc.gridy = 7;
         gbc.weightx = 0;
 
-        form.add(new JLabel("Gender:"), gbc);
+        JLabel genderLabel = new JLabel("Gender:");
+
+        genderLabel.setFont(new Font("Arial", Font.BOLD, 17));
+
+        form.add(genderLabel, gbc);
 
         JComboBox<String> gender = new JComboBox<>(
             new String[]{"Male", "Female"}
         );
+
+        gender.setFont(new Font("Arial", Font.PLAIN, 17));
+        gender.setPreferredSize(new Dimension(300, 42));
 
         gbc.gridx = 1;
         gbc.weightx = 1;
 
         form.add(gender, gbc);
 
-        JButton save = new JButton("Save Student");
+        JButton save = new JButton("SAVE STUDENT");
 
         styleButton(save);
 
@@ -260,14 +424,17 @@ public class StudentManagementSystem extends JFrame {
 
                     JOptionPane.showMessageDialog(this,
                         "Please fill in all fields!");
+
                     return;
                 }
 
                 int yearOfStudy = Integer.parseInt(studentYear);
 
                 if (yearOfStudy < 1 || yearOfStudy > 4) {
+
                     JOptionPane.showMessageDialog(this,
                         "Year of study must be between 1 and 4.");
+
                     return;
                 }
 
@@ -304,15 +471,18 @@ public class StudentManagementSystem extends JFrame {
             } catch (SQLException ex) {
 
                 if (ex.getErrorCode() == 1062) {
+
                     JOptionPane.showMessageDialog(this,
                         "Registration number already exists!");
+
                 } else {
+
                     showError(ex);
                 }
             }
         });
 
-        content.add(form, BorderLayout.CENTER);
+        content.add(new JScrollPane(form), BorderLayout.CENTER);
 
         content.revalidate();
         content.repaint();
@@ -331,15 +501,25 @@ public class StudentManagementSystem extends JFrame {
         };
 
         DefaultTableModel model = new DefaultTableModel(columns, 0) {
+
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
 
-        table = new JTable(model);
-        table.setRowHeight(28);
-        table.setFont(new Font("Arial", Font.PLAIN, 12));
+        JTable table = new JTable(model);
+
+        table.setRowHeight(42);
+        table.setFont(new Font("Arial", Font.PLAIN, 16));
+
+        table.getTableHeader().setFont(
+            new Font("Arial", Font.BOLD, 16)
+        );
+
+        table.getTableHeader().setPreferredSize(
+            new Dimension(0, 45)
+        );
 
         String sql = "SELECT * FROM students";
 
@@ -370,12 +550,14 @@ public class StudentManagementSystem extends JFrame {
 
         content.add(scroll, BorderLayout.CENTER);
 
-        JButton refresh = new JButton("Refresh Table");
+        JButton refresh = new JButton("REFRESH TABLE");
+
         styleButton(refresh);
 
         refresh.addActionListener(e -> showStudents());
 
         JPanel bottom = new JPanel();
+
         bottom.add(refresh);
 
         content.add(bottom, BorderLayout.SOUTH);
@@ -440,11 +622,20 @@ public class StudentManagementSystem extends JFrame {
                         + "\nEmail: " + result.getString("email")
                         + "\nGender: " + result.getString("gender");
 
+                    JTextArea area = new JTextArea(details);
+
+                    area.setFont(new Font("Arial", Font.PLAIN, 18));
+                    area.setEditable(false);
+                    area.setRows(10);
+                    area.setColumns(35);
+
                     JOptionPane.showMessageDialog(this,
-                        details, "Student Found",
+                        new JScrollPane(area),
+                        "Student Found",
                         JOptionPane.INFORMATION_MESSAGE);
 
                 } else {
+
                     JOptionPane.showMessageDialog(this,
                         "Student not found!");
                 }
@@ -483,8 +674,10 @@ public class StudentManagementSystem extends JFrame {
                 try (ResultSet result = select.executeQuery()) {
 
                     if (!result.next()) {
+
                         JOptionPane.showMessageDialog(this,
                             "Student not found!");
+
                         return;
                     }
 
@@ -498,40 +691,42 @@ public class StudentManagementSystem extends JFrame {
                     JTextField semester = new JTextField(result.getString("semester"));
                     JTextField email = new JTextField(result.getString("email"));
 
+                    JTextField[] fields = {
+                        name, reg, course, phone, year, semester, email
+                    };
+
+                    for (JTextField field : fields) {
+                        field.setFont(new Font("Arial", Font.PLAIN, 17));
+                        field.setPreferredSize(new Dimension(250, 38));
+                    }
+
                     JComboBox<String> gender = new JComboBox<>(
                         new String[]{"Male", "Female"}
                     );
 
+                    gender.setFont(new Font("Arial", Font.PLAIN, 17));
                     gender.setSelectedItem(result.getString("gender"));
 
-                    JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+                    JPanel panel = new JPanel(new GridLayout(0, 2, 10, 12));
 
-                    panel.add(new JLabel("Name:"));
-                    panel.add(name);
+                    String[] labels = {
+                        "Name:", "Registration Number:", "Course:",
+                        "Phone:", "Year of Study:", "Semester:",
+                        "Email:", "Gender:"
+                    };
 
-                    panel.add(new JLabel("Registration Number:"));
-                    panel.add(reg);
+                    for (int i = 0; i < fields.length; i++) {
+                        panel.add(new JLabel(labels[i]));
+                        panel.add(fields[i]);
+                    }
 
-                    panel.add(new JLabel("Course:"));
-                    panel.add(course);
-
-                    panel.add(new JLabel("Phone:"));
-                    panel.add(phone);
-
-                    panel.add(new JLabel("Year of Study:"));
-                    panel.add(year);
-
-                    panel.add(new JLabel("Semester:"));
-                    panel.add(semester);
-
-                    panel.add(new JLabel("Email:"));
-                    panel.add(email);
-
-                    panel.add(new JLabel("Gender:"));
+                    panel.add(new JLabel(labels[7]));
                     panel.add(gender);
 
                     int answer = JOptionPane.showConfirmDialog(
-                        this, panel, "Update Student",
+                        this,
+                        panel,
+                        "Update Student",
                         JOptionPane.OK_CANCEL_OPTION
                     );
 
@@ -540,8 +735,10 @@ public class StudentManagementSystem extends JFrame {
                     int newYear = Integer.parseInt(year.getText().trim());
 
                     if (newYear < 1 || newYear > 4) {
+
                         JOptionPane.showMessageDialog(this,
                             "Year must be between 1 and 4.");
+
                         return;
                     }
 
@@ -581,9 +778,12 @@ public class StudentManagementSystem extends JFrame {
         } catch (SQLException ex) {
 
             if (ex.getErrorCode() == 1062) {
+
                 JOptionPane.showMessageDialog(this,
                     "Registration number already belongs to another student!");
+
             } else {
+
                 showError(ex);
             }
         }
@@ -635,8 +835,10 @@ public class StudentManagementSystem extends JFrame {
             try (ResultSet result = statement.executeQuery()) {
 
                 if (!result.next()) {
+
                     JOptionPane.showMessageDialog(this,
                         "Student not found!");
+
                     return;
                 }
 
@@ -684,7 +886,8 @@ public class StudentManagementSystem extends JFrame {
 
         button.setBackground(BLUE);
         button.setForeground(Color.WHITE);
-        button.setFont(new Font("Arial", Font.BOLD, 14));
+        button.setFont(new Font("Arial", Font.BOLD, 18));
+        button.setPreferredSize(new Dimension(210, 50));
         button.setFocusPainted(false);
         button.setBorderPainted(false);
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
