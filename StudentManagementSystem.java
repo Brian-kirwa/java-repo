@@ -91,7 +91,26 @@ public class StudentManagementSystem {
     String phone = input.nextLine();
 
     System.out.print("Enter year of study: ");
-    int yearOfStudy = Integer.parseInt(input.nextLine());
+    int yearOfStudy;
+
+while (true) {
+
+    System.out.print("Enter year of study (1, 2, 3, 4): ");
+
+    try {
+        yearOfStudy = Integer.parseInt(input.nextLine());
+
+        if (yearOfStudy >= 1 && yearOfStudy <= 4) {
+            break;
+        }
+
+        System.out.println("Please enter a year between 1 and 4.");
+
+    } catch (NumberFormatException e) {
+
+        System.out.println("Invalid input! Enter a number.");
+    }
+}
 
     System.out.print("Enter semester: ");
     String semester = input.nextLine();
@@ -99,8 +118,31 @@ public class StudentManagementSystem {
     System.out.print("Enter email: ");
     String email = input.nextLine();
 
-    System.out.print("Enter gender: ");
-    String gender = input.nextLine();
+  String gender;
+
+while (true) {
+
+    System.out.print("Enter gender (Male/Female): ");
+
+    gender = input.nextLine().trim();
+
+    if (gender.equalsIgnoreCase("Male") ||
+        gender.equalsIgnoreCase("Female") ||
+        gender.equalsIgnoreCase("M") ||
+        gender.equalsIgnoreCase("F")) {
+
+        if (gender.equalsIgnoreCase("M")) {
+            gender = "Male";
+        } else if (gender.equalsIgnoreCase("F")) {
+            gender = "Female";
+        }
+
+        break;
+
+    } else {
+        System.out.println("Invalid gender! Enter Male or Female.");
+    }
+}
 
     String sql = "INSERT INTO students "
             + "(name, registration_number, course, phone, "
@@ -132,13 +174,23 @@ public class StudentManagementSystem {
             }
         }
 
-    } catch (SQLException e) {
+} catch (SQLException e) {
+
+    if (e.getErrorCode() == 1062) {
+
+        System.out.println("\nRegistration number already exists!");
+        System.out.println("Please use a different registration number.");
+
+    } else {
+
         System.out.println("Error registering student!");
         e.printStackTrace();
-
-    } catch (NumberFormatException e) {
-        System.out.println("Invalid year of study! Please enter a number.");
     }
+
+} catch (NumberFormatException e) {
+
+    System.out.println("Invalid year of study! Please enter a number.");
+}
 }
 
     // 2. VIEW ALL STUDENTS
