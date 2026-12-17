@@ -462,44 +462,123 @@ public static void displayStudent(ResultSet result) throws SQLException {
 }
 
     // 5. DELETE STUDENT
-    public static void deleteStudent() {
+   public static void deleteStudent() {
 
-        System.out.println("\n--- DELETE STUDENT ---");
+    System.out.println("\n--- DELETE STUDENT ---");
 
-        System.out.print("Enter student ID to delete: ");
-        int id = readId();
+    System.out.println("1. Delete using Student ID");
+    System.out.println("2. Delete using Registration Number");
 
-        System.out.print("Are you sure you want to delete this student? (yes/no): ");
+    System.out.print("Choose deletion method: ");
+    String choice = input.nextLine();
 
-        String confirmation = input.nextLine();
+    String sql = "";
 
-        if (!confirmation.equalsIgnoreCase("yes")) {
-            System.out.println("Deletion cancelled.");
-            return;
-        }
+    try (Connection connection = DBConnection.getConnection()) {
 
-        String sql = "DELETE FROM students WHERE id = ?";
+        if (choice.equals("1")) {
 
-        try (
-            Connection connection = DBConnection.getConnection();
-            PreparedStatement statement = connection.prepareStatement(sql)
-        ) {
+            System.out.print("Enter student ID: ");
+            int id = readId();
 
-            statement.setInt(1, id);
+            sql = "SELECT * FROM students WHERE id = ?";
 
-            int rows = statement.executeUpdate();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            if (rows > 0) {
-                System.out.println("Student deleted successfully!");
-            } else {
-                System.out.println("Student ID not found!");
+                statement.setInt(1, id);
+
+                try (ResultSet result = statement.executeQuery()) {
+
+                    if (!result.next()) {
+                        System.out.println("Student not found!");
+                        return;
+                    }
+
+                    System.out.println("\nStudent Found!");
+                    System.out.println("Name: " + result.getString("name"));
+                    System.out.println("Registration Number: " + result.getString("registration_number"));
+                }
             }
 
-        } catch (SQLException e) {
-            System.out.println("Error deleting student!");
-            e.printStackTrace();
+            sql = "DELETE FROM students WHERE id = ?";
+
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+                statement.setInt(1, id);
+
+                confirmDeletion(statement);
+            }
+
+        } else if (choice.equals("2")) {
+
+            System.out.print("Enter registration number: ");
+            String registrationNumber = input.nextLine().trim();
+
+            sql = "SELECT * FROM students WHERE registration_number = ?";
+
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+                statement.setString(1, registrationNumber);
+
+                try (ResultSet result = statement.executeQuery()) {
+
+                    if (!result.next()) {
+                        System.out.println("Student not found!");
+                        return;
+                    }
+
+                    System.out.println("\nStudent Found!");
+                    System.out.println("Name: " + result.getString("name"));
+                    System.out.println("Registration Number: " + result.getString("registration_number"));
+                }
+            }
+
+            sql = "DELETE FROM students WHERE registration_number = ?";
+
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+                statement.setString(1, registrationNumber);
+
+                confirmDeletion(statement);
+            }
+
+        } else {
+
+            System.out.println("Invalid deletion option!");
         }
+
+    } catch (SQLException e) {
+
+        System.out.println("Error deleting student!");
+        e.printStackTrace();
     }
+}
+
+public static void confirmDeletion(PreparedStatement statement) throws SQLException {
+
+    System.out.print("\nAre you sure you want to delete this student? (Y/N): ");
+
+    String confirmation = input.nextLine().trim();
+
+    if (confirmation.equalsIgnoreCase("Y")) {
+
+        int rows = statement.executeUpdate();
+
+        if (rows > 0) {
+            System.out.println("Student deleted successfully!");
+        } else {
+            System.out.println("Student not found!");
+        }
+
+    } else if (confirmation.equalsIgnoreCase("N")) {
+
+        System.out.println("Deletion cancelled.");
+
+    } else {
+
+        System.out.println("Invalid choice. Deletion cancelled.");
+    }
+}
 
     // READ AND VALIDATE STUDENT ID
     public static int readId() {
