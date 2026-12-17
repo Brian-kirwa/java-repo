@@ -142,43 +142,54 @@ public class StudentManagementSystem {
 }
 
     // 2. VIEW ALL STUDENTS
-    public static void viewStudents() {
+public static void viewStudents() {
 
-        System.out.println("\n--- ALL REGISTERED STUDENTS ---");
+    System.out.println("\n--- ALL REGISTERED STUDENTS ---");
 
-        String sql = "SELECT * FROM students";
+    String sql = "SELECT * FROM students";
 
-        try (
-            Connection connection = DBConnection.getConnection();
-            PreparedStatement statement = connection.prepareStatement(sql);
-            ResultSet result = statement.executeQuery()
-        ) {
+    try (
+        Connection connection = DBConnection.getConnection();
+        PreparedStatement statement = connection.prepareStatement(sql);
+        ResultSet result = statement.executeQuery()
+    ) {
 
-            boolean found = false;
+        boolean found = false;
 
-            while (result.next()) {
+        while (result.next()) {
 
-                found = true;
+            found = true;
 
-                System.out.println("-----------------------------");
+            System.out.println("\n-----------------------------");
 
-                System.out.println("ID: " + result.getInt("id"));
+            System.out.println("ID: " + result.getInt("id"));
 
-                System.out.println("Name: " + result.getString("name"));
+            System.out.println("Name: " + result.getString("name"));
 
-                System.out.println("Course: " + result.getString("course"));
-            }
+            System.out.println("Registration Number: " + result.getString("registration_number"));
 
-            if (!found) {
-                System.out.println("No student records found.");
-            }
+            System.out.println("Course: " + result.getString("course"));
 
-        } catch (SQLException e) {
-            System.out.println("Error retrieving students!");
-            e.printStackTrace();
+            System.out.println("Phone: " + result.getString("phone"));
+
+            System.out.println("Year of Study: " + result.getInt("year_of_study"));
+
+            System.out.println("Semester: " + result.getString("semester"));
+
+            System.out.println("Email: " + result.getString("email"));
+
+            System.out.println("Gender: " + result.getString("gender"));
         }
-    }
 
+        if (!found) {
+            System.out.println("No student records found.");
+        }
+
+    } catch (SQLException e) {
+        System.out.println("Error retrieving students!");
+        e.printStackTrace();
+    }
+}
     // 3. SEARCH STUDENT
     public static void searchStudent() {
 
